@@ -2689,7 +2689,33 @@ function glide00(){
   };
   glide00Raf=requestAnimationFrame(step);
 }
-const feed=(dy)=>moveTo((driving?motionTarget:scrollY)+dy*MOTION.wheelMultiplier);
+/*[DS-FIX A4b] After the watch choice: the line fades in over time (like the standalone ACT04, travelTo(4)), then the next
+  scroll-down plays its fade-out in one go (travelTo(5)). Scroll is glided linearly so the scroll-driven ACT04 shows it. */
+let a4Raf=0,a4Armed=false;
+function a4Glide(y1,dur,done){
+  if(a4Raf)cancelAnimationFrame(a4Raf);
+  const y0=scrollY;let el=0,last=performance.now();driving=false;motionTarget=motionPos=y0;
+  const step=now=>{el+=Math.min(50,Math.max(0,now-last));last=now;const k=Math.min(1,el/dur),e=k*k*(3-2*k);scrollTo(0,Math.round(y0+(y1-y0)*e));lastWritten=scrollY;motionTarget=motionPos=scrollY;
+    if(k<1){a4Raf=requestAnimationFrame(step);return}a4Raf=0;if(done)done()};
+  a4Raf=requestAnimationFrame(step);
+}
+function a4Targets(){const b=cachedBounds||bounds();const at=u=>sec15Top+b.s4+u*b.r4;return {t0:at(0.72),t1:at(0.88),t2:at(1.0),u:(scrollY-sec15Top-b.s4)/Math.max(1,b.r4)}}
+function a4Reveal(){const T=a4Targets();a4Armed=false;if(scrollY<T.t0){scrollTo(0,Math.round(T.t0));lastWritten=scrollY}a4Glide(T.t1,1500,()=>{a4Armed=true})}
+/* scrolling down out of the watch hold (with or without using the watch) also reveals the line first */
+function a4FromHold(){const T=a4Targets();return !a4Armed&&!a4Raf&&T.u>0.55&&T.u<0.84}
+function a4Out(){if(!a4Armed)return false;a4Armed=false;const {t2}=a4Targets();a4Glide(t2,1300);return true}
+function a4Busy(dy){ /* true = swallow this input */
+  if(a4Raf)return true;
+  if(a4Armed){const {t1}=a4Targets();if(Math.abs(scrollY-t1)>H()*0.25){a4Armed=false;return false}
+    if(dy>0)return a4Out();a4Armed=false}
+  if(dy>0&&a4FromHold()){a4Reveal();return true}
+  return false;
+}
+if(IS_TOUCH){let a4y=0;
+  addEventListener('touchstart',e=>{a4y=e.touches[0]?e.touches[0].clientY:0;if(a4Raf){cancelAnimationFrame(a4Raf);a4Raf=0}},{capture:true,passive:true});
+  addEventListener('touchend',e=>{const t=e.changedTouches[0];if(!t||!a4Armed)return;const dy=a4y-t.clientY;if(dy>12){if(a4Armed)a4Out();else if(a4FromHold())a4Reveal()}else if(dy<-12)a4Armed=false},{capture:true,passive:true});
+}
+const feed=(dy)=>{if(a4Busy(dy))return;moveTo((driving?motionTarget:scrollY)+dy*MOTION.wheelMultiplier)};
 
 function advance(ms){
   if(!driving||IS_TOUCH)return;
@@ -2998,7 +3024,7 @@ addEventListener('message',e=>{
     const b=cachedBounds||bounds();moveTo(sec15Top+b.s2+clamp(m.progress,0,1)*b.r2);return;
   }
   if(ch==='04'&&m.type==='ds-story:act04-advance'){
-    const b=cachedBounds||bounds();moveTo(sec15Top+b.s4+0.88*b.r4);return;/*[DS-FIX A4] 0.82 landed mid fade-in (p≈3.61, line ~46%); 0.88 → p≈3.92, line fully shown*/
+    a4Reveal();return;/*[DS-FIX A4b]*/
   }
   if(m.type==='ds-story:size'&&Number.isFinite(m.range)&&m.range>=0){
     if(Math.abs(S[ch].range-m.range)>1){S[ch].range=m.range;S[ch].ready=true;layout();request()}
