@@ -32,7 +32,7 @@ main{position:relative}
 @media (pointer: coarse),(hover: none) and (any-pointer: coarse){
   .stage iframe{pointer-events:none!important}
 }
-</style></head><body>
+</style><style>/*[DS-PERF MOBILE M17] 手机去掉 overscroll-behavior:none（iOS Safari 与 sticky 叠加会锁滚动）*/@media (pointer: coarse){html,body{overscroll-behavior:auto!important;overscroll-behavior-y:auto!important}}</style></head><body>
 <div id="svhProbe" aria-hidden="true" style="position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;pointer-events:none;visibility:hidden"></div>
 <main id="story" aria-label="Data Sounds — ACT 00 to ACT 05">
   <section class="chapter" id="chapter00" data-ch="00">
@@ -1126,6 +1126,7 @@ html.ds-heart-out,html.ds-heart-out body{background:transparent!important}
 #a2-runway{position:relative;height:600vh;width:100%}
 .a2-stage{position:fixed;inset:0;width:100vw;height:100vh;overflow:hidden}
 #a2-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+/*[DS-PERF MOBILE M18] 触屏不声明 touch-action:none：iOS WebKit 会把 pointer-events:none 的 iframe 里的 none 区域算进父页手势，锁死滚动*/@media (pointer:coarse){#a2-canvas{touch-action:pan-y!important}}
 
 .a2-eyebrow{
   position:fixed;left:clamp(20px,4.3vw,70px);top:24px;z-index:20;pointer-events:none;user-select:none;
@@ -1772,7 +1773,7 @@ const layouts={};for(const m of ['A','B','C','CM','compact']){let bs=[],ps=[];ro
 const labelSlots={A:[{x:8,y:60,w:180,h:59},{x:8,y:250,w:180,h:59},{x:8,y:440,w:180,h:59},{x:812,y:60,w:180,h:59},{x:812,y:250,w:180,h:59},{x:812,y:440,w:180,h:59}],B:[{x:390,y:40,w:220,h:66},{x:390,y:190,w:220,h:66},{x:390,y:340,w:220,h:66},{x:390,y:490,w:220,h:66}],C:[{x:32,y:155,w:285,h:60},{x:358,y:155,w:285,h:60},{x:684,y:155,w:285,h:60},{x:32,y:368,w:285,h:60},{x:358,y:368,w:285,h:60},{x:684,y:368,w:285,h:60}],CM:[{x:24,y:135,w:296,h:90},{x:352,y:135,w:296,h:90},{x:680,y:135,w:296,h:90},{x:24,y:369,w:296,h:90},{x:352,y:369,w:296,h:90},{x:680,y:369,w:296,h:90}]};
 let assignmentKey="",assignmentCache=[];function assigned(list){const key=mode+":"+list.map(u=>u.id).join(",");if(key===assignmentKey)return assignmentCache;assignmentKey=key;let best=null,score=Infinity;const a=labelSlots[mode];function go(i,used,acc,cost){if(i===list.length){if(cost<score){score=cost;best=acc.slice()}return}const u=list[i],p=layouts[mode].ps[u.id];for(let j=0;j<a.length;j++)if(!used.has(j)){const v=a[j],d=Math.hypot(p.x-(v.x+v.w/2),p.y-(v.y+v.h/2));if(cost+d>=score)continue;used.add(j);acc.push({u,v});go(i+1,used,acc,cost+d);acc.pop();used.delete(j)}}go(0,new Set(),[],0);return assignmentCache=best||[]}
 let lastW3=0,cachedH3=innerHeight,d=1,sprites=[],playing=!reduced.matches,time=0,last=0,progress=0,goal=0,visible=true,dirty=true,active=null,scene=-1,cssKey=-1,positions=[],rect={width:0,height:0};
-function buildSprites(){const res=IS_MOB3?2:Math.max(2,Math.ceil(d*2)),th=themes[theme];sprites=colors.map(color=>Array.from({length:STEPS+1},(_,j)=>{const c=document.createElement('canvas');c.width=c.height=SIZE*res;const p=c.getContext('2d');p.setTransform(res,0,0,res,HALF*res,HALF*res);p.scale(SCALE,SCALE);p.lineJoin='round';let f=j/STEPS;p.fillStyle=rgb(color,th.heart,f);p.strokeStyle=f>.5?th.stroke:'#814641';p.lineWidth=.85;p.fill(body);p.stroke(body);p.strokeStyle=f>.5?th.vein:'#cc938b';p.lineWidth=1.15;p.stroke(vein);p.strokeStyle=f>.5?th.detail:'#77423f';p.lineWidth=.75;p.stroke(detail);return c}));}
+function buildSprites(){/*[DS-PERF MOBILE M11b] 旧精灵画布先清零再丢弃（iOS 画布内存不及时回收）*/try{if(sprites)sprites.forEach(a=>a.forEach(c=>{c.width=c.height=0}))}catch(e){}const res=IS_MOB3?2:Math.max(2,Math.ceil(d*2)),th=themes[theme];sprites=colors.map(color=>Array.from({length:STEPS+1},(_,j)=>{const c=document.createElement('canvas');c.width=c.height=SIZE*res;const p=c.getContext('2d');p.setTransform(res,0,0,res,HALF*res,HALF*res);p.scale(SCALE,SCALE);p.lineJoin='round';let f=j/STEPS;p.fillStyle=rgb(color,th.heart,f);p.strokeStyle=f>.5?th.stroke:'#814641';p.lineWidth=.85;p.fill(body);p.stroke(body);p.strokeStyle=f>.5?th.vein:'#cc938b';p.lineWidth=1.15;p.stroke(vein);p.strokeStyle=f>.5?th.detail:'#77423f';p.lineWidth=.75;p.stroke(detail);return c}));}
 function rgb(a,b,f){return 'rgb('+a.map((v,i)=>Math.round(mix(v,b[i],f))).join(',')+')'}
 let lastInkKey3=-1;function palette(p,darkness=0){const k=Math.round(p*100),dk=Math.round(darkness*100),key=k*101+dk;if(key===cssKey)return;cssKey=key;const f=k/100,th=themes[theme],bg=[36,80,164].map((v,i)=>Math.round(mix(mix(v,th.bg[i],f),[12,12,13][i],dk/100)));const lum=bg.reduce((a,v,i)=>{let z=v/255;return a+[.2126,.7152,.0722][i]*(z<=.04045?z/12.92:((z+.055)/1.055)**2.4)},0),light=lum<.19,inkKey=(light?2:0)+(dk>15?1:0);const bgStr=rgb(bg,bg,0);stageEl.style.backgroundColor=bgStr;if(!IS_MOB3)stageEl.style.setProperty('--bg',bgStr);if(inkKey!==lastInkKey3){lastInkKey3=inkKey;stageEl.style.setProperty('--ink',light?'#fff6e9':'#241712');stageEl.style.setProperty('--soft',light?'#e9dfd8':'#34211d');stageEl.style.setProperty('--accent',light?'#f0c9a6':dk>15?'#241712':'#832839');stageEl.style.setProperty('--line',light?'rgba(255,245,230,.35)':'rgba(66,40,30,.45)');}}
 function tremor(u,t){let s=u.speed,k=u.offset;return{x:2.25*noise1(t*7.4*s+k,u.id+301)+.65*Math.sin(t*19*s+k),y:1.65*noise1(t*8.2*s+k,u.id+401)+.5*Math.sin(t*17*s+k*1.3),r:.095*noise1(t*6.8*s+k,u.id+501)}}
@@ -2887,12 +2888,30 @@ function gpuManage(sy,b){
     GPU_ST[ch]=want;window.__dsGpuLog.push([ch,want,Math.round(sy)]);
   }
 }
+/*[DS-PERF MOBILE M11c] 显存冗余：手机上离开 4 屏以外的章节整个卸载（文档、画布、WebGL、图片全部释放），回到 2.5 屏内再装回*/
+const UM={};window.__dsMemLog=[];
+function memManage(sy,b){
+  const T=sec15Top,h=stableH;
+  const iv={'00':[0,T],'02':[T+b.s1e,T+b.s2e+b.j23*.3],'03':[T+b.s2e,T+b.s4],'04':[T+b.s3e,T+b.s4e+b.j45*.9]};
+  for(const ch in iv){
+    const lo=iv[ch][0],hi=iv[ch][1],dd=sy<lo?lo-sy:sy>hi?sy-hi:0;
+    if(mounted[ch]&&!UM[ch]&&!S[ch].awake&&S[ch].ready&&dd>h*4){
+      UM[ch]=1;mounted[ch]=false;S[ch].ready=false;S[ch].awake=null;GPU_ST[ch]=1;
+      try{F[ch].removeAttribute('srcdoc');F[ch].src='about:blank'}catch(e){}
+      try{window.__dsSplitReset&&window.__dsSplitReset(ch)}catch(e){}
+      window.__dsMemLog.push([ch,0,Math.round(sy)]);
+    }else if(UM[ch]&&!mounted[ch]&&dd<h*2.5){
+      UM[ch]=0;mountChapter(ch);window.__dsMemLog.push([ch,1,Math.round(sy)]);
+    }else if(UM[ch]&&mounted[ch])UM[ch]=0;
+  }
+}
 // Pure Arithmetic Scroll Update (ZERO getBoundingClientRect() layout reads!)
 function update(ms=performance.now()){
   raf=0;advance(ms);
   const b=cachedBounds||bounds();
   const sy=scrollY;
   if(IS_TOUCH)gpuManage(sy,b);/*[DS-PERF MOBILE M4]*/
+  if(IS_TOUCH)memManage(sy,b);
   const v0=sy<sec15Top;
   awake('00',v0);
   if(IS_TOUCH&&b.r0>0&&v0){
@@ -3081,7 +3100,7 @@ const fr=ch=>document.getElementById('a'+ch);
 function start(ch){if(state[ch]==='started')return true;const f=fr(ch),d=f&&f.contentDocument;
  if(!d||!d.body||d.readyState==='loading'||d.URL!=='about:srcdoc'){state[ch]='waiting';return false}
  const imgs=imgsOf[ch]=[...d.querySelectorAll('img[data-ds-src]')];state[ch]='started';LOG.push([ch,'start',Math.round(performance.now())]);
- const go=img=>{let u=img.getAttribute('data-ds-src');/*[DS-PERF MOBILE M10a] 手机 ACT01 用 720px 小图，解码/栅格化成本约降 3 倍*/if(ch==='01'&&u&&matchMedia('(pointer: coarse)').matches)u=u.replace('images/','images/m/');if(!u)return;img.removeAttribute('data-ds-src');img.src=u;if(img.decode)img.decode().catch(()=>{})};
+ const go=img=>{let u=img.getAttribute('data-ds-src');/*[DS-PERF MOBILE M10a] 手机 ACT01 用 720px 小图，解码/栅格化成本约降 3 倍*/if(u&&matchMedia('(pointer: coarse)').matches)u=u.replace('images/','images/m/');/*[DS-PERF MOBILE M11a] 全部章节照片手机用 ≤720px，解码内存 71→26MB*/if(!u)return;img.removeAttribute('data-ds-src');img.src=u;if(img.decode)img.decode().catch(()=>{})};
  /* first two photos of the chapter (story order) get the pipe to themselves; the rest follow when they are in (poll) or after 3 s */
  const head=imgs.slice(0,2),T=performance.now();head.forEach(go);
  const rest=()=>{if(head.every(i=>i.complete)||performance.now()-T>3000)imgs.forEach(go);else setTimeout(rest,100)};rest();
@@ -3091,6 +3110,7 @@ let qi=0;function chain(){while(qi<ORDER.length&&(!HAS[ORDER[qi]]||doneCh(ORDER[
  const ch=ORDER[qi];if(state[ch]!=='started')start(ch);setTimeout(chain,250)}
 for(const ch of ORDER){const f=fr(ch);if(f)f.addEventListener('load',()=>{if(state[ch]==='waiting'||state[ch]==='urgent')start(ch)})}
 function urgent(ch){if(!HAS[ch]||state[ch]==='started')return;if(!start(ch))state[ch]='urgent'}
+window.__dsSplitReset=ch=>{state[ch]='waiting';imgsOf[ch]=null};/*[DS-PERF MOBILE M11c]*/
 function startIdle(){if(started)return;started=true;(window.requestIdleCallback||(c=>setTimeout(c,1)))(chain,{timeout:600})}
 addEventListener('message',e=>{const t=e.data&&e.data.type;if(t==='data-sounds:act00:ready'){urgent('01');startIdle()}});
 setTimeout(startIdle,4000);
