@@ -2998,7 +2998,7 @@ addEventListener('message',e=>{
     const b=cachedBounds||bounds();moveTo(sec15Top+b.s2+clamp(m.progress,0,1)*b.r2);return;
   }
   if(ch==='04'&&m.type==='ds-story:act04-advance'){
-    const b=cachedBounds||bounds();moveTo(sec15Top+b.s4+0.82*b.r4);return;
+    const b=cachedBounds||bounds();moveTo(sec15Top+b.s4+0.88*b.r4);return;/*[DS-FIX A4] 0.82 landed mid fade-in (p≈3.61, line ~46%); 0.88 → p≈3.92, line fully shown*/
   }
   if(m.type==='ds-story:size'&&Number.isFinite(m.range)&&m.range>=0){
     if(Math.abs(S[ch].range-m.range)>1){S[ch].range=m.range;S[ch].ready=true;layout();request()}
