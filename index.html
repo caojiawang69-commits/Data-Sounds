@@ -407,6 +407,7 @@ html,body{overflow:hidden!important;height:100%!important}
  }
  let lastShake=false,lastSettle=false;
  window.watch3D={wake(){shakeStart=performance.now();flat=true;flattenStart=performance.now();dirty=true;},flatten(){flat=true;flattenStart=performance.now();dirty=true;},reset(){flat=false;zoom=0;shakeStart=0;dirty=true;targetYaw=-.23;targetPitch=.105;},get geometry(){return {renderer:renderMode,meshes:50,triangles:177856,vertices:93596,model:'embedded GLB 2.0',environment:'procedural HDR studio / RGBM cubemaps'}}};
+ /*[DS-PERF MOBILE M4]*/if(__mT0)window.__dsGpu00=on=>{if(fallback||!gl)return;if(!on){if(canvas.width>1){canvas.width=1;canvas.height=1}return}const w=Math.round(W*dpr),h=Math.round(H*dpr);if(!W||!H)return;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}dirty=true;if(raf)cancelAnimationFrame(raf);const pz=window.__dsPaused00;window.__dsPaused00=false;try{draw(performance.now())}finally{window.__dsPaused00=pz}};
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!fallback){useFallback('WebGL context lost');resize();dirty=true;}});draw(performance.now());
 })();
 
@@ -675,6 +676,7 @@ html,body{
   .a1-fr img{left:0!important;width:100%!important;transform:none!important}
 }
 @media (prefers-reduced-motion:reduce){.a1-fr{clip-path:none;transition:none}}
+/*[DS-PERF MOBILE M10b] 手机：照片与文字分层，黄昏换字色时不重画照片*/@media (pointer: coarse),(hover: none) and (any-pointer: coarse),(max-width: 760px){.a1-fr{transform:translateZ(0);contain:paint}.a1-tb,.a1-cap{transform:translateZ(0)}}
 </style>
 </head><body>
 <div class="a1-pin" id="a1pin">
@@ -1002,6 +1004,8 @@ function applyTheme(p){
   setS(hrEl,'background',isMobStrip()?(lastMobDark?'rgba(242,239,234,0.34)':'rgba(35,37,34,0.28)'):`linear-gradient(90deg,${pal.hr} 0%,${pal.hrS} 82%,transparent 100%)`);
 
   const mob=innerWidth<=760;
+  /*[DS-PERF MOBILE M8] 手机：节点文字/刻度颜色按 1/48 进度量化，只在跨档时重绘文字*/
+  const npal=isMobStrip()?getPalette(Math.round(p*48)/48):pal;
   for(const d of nodeDom){
     const nd=d.nd;
     const rev=nd.id===0?1:clamp((p-(nd.t-.008))/.026);
@@ -1011,13 +1015,13 @@ function applyTheme(p){
     setS(d.el,'opacity',rv.toFixed(3));
     setS(d.el,'pointerEvents',rv>.01?'auto':'none');
     setS(d.tk,'transform',`translateX(-50%) scaleY(${(.5+foc*.44).toFixed(3)})`);
-    setS(d.tk,'background',foc>.35||isPk?pal.accent:pal.ink);
+    setS(d.tk,'background',foc>.35||isPk?npal.accent:npal.ink);
     setS(d.tk,'opacity',((.4+foc*.55)*rv).toFixed(3));
     const nudge=mob?0:nd.nudge,bTx=(mob&&nd.id===1)?'-32%':d.baseTx;
     setS(d.tx,'transform',`translate3d(calc(${bTx} + ${nudge}px),${((1-rv)*5).toFixed(1)}px,0)`);
-    setS(d.nt,'color',foc>.35?pal.ink:pal.ink2);
+    setS(d.nt,'color',foc>.35?npal.ink:npal.ink2);
     setS(d.nt,'opacity',(.56+foc*.44).toFixed(3));
-    setS(d.nb,'color',foc>.35||isPk?pal.accent:pal.inkM);
+    setS(d.nb,'color',foc>.35||isPk?npal.accent:npal.inkM);
     setS(d.nb,'opacity',(.48+foc*.52).toFixed(3));
   }
   drawWave(p,pal);
@@ -1440,6 +1444,7 @@ function resize(){
   layouts=computeStageLayouts(W,H);
 }
 resize();addEventListener('resize',resize);
+/*[DS-PERF MOBILE M4]*/if(IS_TOUCH2)window.__dsGpu02=on=>{if(!on){if(canvas.width>1){canvas.width=1;canvas.height=1}return}const w=Math.floor(W*dpr),h=Math.floor(H*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}if(layouts)render2(performance.now())};
 
 const ptr={x:-9999,y:-9999,active:false};
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.active=true});
@@ -1873,6 +1878,7 @@ function bridgeRender(m){
  dirty=true;
 }
 addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data||{};if(m.type==='ds-story:heart-in'&&m.rect){bridgeRender(m)}else if(m.type==='ds-story:heart-end'&&bridge){const p=m.end?1:0;bridge=null;playhead=p;targetStep=p;canvas.style.transform='';document.querySelector('.copy').style.visibility='';document.querySelector('.copy').style.filter='';stageEl.querySelector('header').style.visibility='';stageEl.querySelector('header').style.opacity='';stageEl.querySelector('header').style.filter='';readScroll();if(m.end)targetStep=1;draw(0);dirty=true}});
+/*[DS-PERF MOBILE M4]*/if(IS_MOB3)window.__dsGpu03=on=>{if(!on){if(canvas.width>1){canvas.width=1;canvas.height=1}return}const w=W*d,h=H*d;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}if(sprites.length){draw(0)}dirty=true};
 window.__dsHeartFrame3=(m)=>{managed3=true;if(typeof m.tu==='number')stories3(m.tu);if(masterAwake3!==m.awake){masterAwake3=m.awake;last=0;dirty=true}if(Math.abs(lastSync3-m.y)>.2){lastSync3=m.y;readScroll(m.y)}
  if(m.bridge){bridgeRender(m.bridge)}else if(bridge){const p=m.end?1:0;bridge=null;playhead=p;targetStep=p;canvas.style.transform='';document.querySelector('.copy').style.visibility='';document.querySelector('.copy').style.filter='';stageEl.querySelector('header').style.visibility='';stageEl.querySelector('header').style.opacity='';stageEl.querySelector('header').style.filter='';readScroll(m.y);dirty=true;}
  if(m.awake)render3(m.ms);return {playhead,target:targetStep,draws:draws3,cost:cost3,bridge:!!bridge,time,count:units.length}};
@@ -2148,6 +2154,7 @@ html,body{overflow:auto}}
  }
  let lastShake=false,lastSettle=false;
  window.watch3D={wake(){shakeStart=performance.now();flat=true;flattenStart=performance.now();dirty=true;},flatten(){flat=true;flattenStart=performance.now();dirty=true;},reset(){flat=false;zoom=0;shakeStart=0;dirty=true;targetYaw=-.23;targetPitch=.105;},get geometry(){return {renderer:renderMode,meshes:50,triangles:177856,vertices:93596,model:'embedded GLB 2.0',environment:'procedural HDR studio / RGBM cubemaps'}}};
+ /*[DS-PERF MOBILE M4]*/if(__mT4)window.__dsGpu04w=on=>{if(fallback||!gl)return;if(!on){if(canvas.width>1){canvas.width=1;canvas.height=1}return}const w=Math.round(W*dpr),h=Math.round(H*dpr);if(!W||!H)return;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}dirty=true;if(raf)cancelAnimationFrame(raf);const pz=window.__dsPaused04;window.__dsPaused04=false;try{draw(performance.now())}finally{window.__dsPaused04=pz}};
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!fallback){useFallback('WebGL context lost');resize();dirty=true;}});draw(performance.now());
 })();
 
@@ -2242,7 +2249,7 @@ const cur={amp:22,dense:1,alpha:1,warm:0,cy:.5},tgt={amp:22,dense:1,alpha:1,warm
 function threadsResize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,IS_MOB4?1.5:2);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
 function threadsTarget(p){const dense=1-seg(p,0,1);tgt.dense=dense;tgt.amp=lerp(3,22,dense);tgt.alpha=(breathing?1:(p>2.2&&p<3.4?.45:1))*(1-seg(p,4.4,5));/* 末拍细弦退净，留纯色区交父层过渡 */tgt.warm=0;tgt.cy=lerp(lerp(.5,.8,seg(p,.9,1.5)),.5,seg(p,4.3,5))}   // 有文字时细弦让到下方，文字不压线
 let tPrev=performance.now(),clockT=0,drawn=false;
-function draw(now){requestAnimationFrame(draw);if(document.hidden||!W||paused){tPrev=now;return}const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;
+function draw(now,__once){if(!__once)requestAnimationFrame(draw);if(document.hidden||!W||(paused&&!__once)){tPrev=now;return}const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;
  const k=reduced?1:1-Math.pow(1-.06,dt*60);for(const key in cur)cur[key]+=(tgt[key]-cur[key])*k;   // 平滑层：滞后约 0.3 s
  if(reduced&&drawn&&Object.keys(cur).every(key=>Math.abs(cur[key]-tgt[key])<1e-3))return;drawn=true;
  if(!reduced)clockT+=dt;const bt=(now-breathStart)/1000,breath=breathing?breathE(bt):0;
@@ -2255,6 +2262,7 @@ function draw(now){requestAnimationFrame(draw);if(document.hidden||!W||paused){t
    i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
   ctx.stroke()}}
 threadsResize();
+/*[DS-PERF MOBILE M4]*/if(IS_MOB4)window.__dsGpu04=on=>{if(!on){if(cv.width>1){cv.width=1;cv.height=1}}else if(W){const w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}drawn=false;draw(performance.now(),true)}if(window.__dsGpu04w)window.__dsGpu04w(on)};
 /* ---- API（与 ACT00 同风格） ---- */
 function enter(edge,sess){if(sess)session=sess;cancelAnimationFrame(raf);raf=0;leaving=null;exitReason=null;const k=edge==='end'?N:0;goal=k;playhead=k;if(k<3)sleepWatch();render(k);app.dataset.step=String(k)}
 function leave(edge){leaving=edge==='start'?'start':'end';if(leaving==='end')exitReason=exitReason||'host';if(playhead===(leaving==='end'?N:0)&&!raf){settle(playhead);return}travelTo(leaving==='end'?N:0)}
@@ -2664,6 +2672,24 @@ const moveTo=(y)=>{
   if(!driving){motionPos=scrollY;lastFrame=0}
   driving=true;request();
 };
+
+/*[DS-PERF MOBILE M7] Skip on touch: play the 16:30→07:10 rewind over the same 2200 ms as desktop (linear, scrubbing ACT00), then ease into ACT01. */
+let glide00Raf=0;
+function glide00(){
+  if(glide00Raf)return;
+  const b=cachedBounds||bounds(),r0=b.r0||0,y0=scrollY,t0=performance.now(),DUR0=2200;
+  const remain=Math.max(0,r0-y0),dur=r0>0?DUR0*remain/r0:0;
+  const stop=()=>{if(glide00Raf){cancelAnimationFrame(glide00Raf);glide00Raf=0}removeEventListener('touchstart',stop,true)};
+  addEventListener('touchstart',stop,{capture:true,passive:true});
+  const step=(now)=>{
+    const k=dur>0?Math.min(1,(now-t0)/dur):1;
+    scrollTo(0,Math.round(y0+remain*k));
+    if(k<1){glide00Raf=requestAnimationFrame(step);return}
+    glide00Raf=0;removeEventListener('touchstart',stop,true);
+    moveTo(sec15Top);
+  };
+  glide00Raf=requestAnimationFrame(step);
+}
 /*[DS-FIX A4b] After the watch choice: the line fades in over time (like the standalone ACT04, travelTo(4)), then the next
   scroll-down plays its fade-out in one go (travelTo(5)). Scroll is glided linearly so the scroll-driven ACT04 shows it. */
 let a4Raf=0,a4Armed=false;
@@ -2754,7 +2780,9 @@ const awake=(ch,on)=>{const s=S[ch];if(s.awake!==on){s.awake=on;send(ch,on?'resu
 function mountChapter(ch){
   if(mounted[ch])return;
   mounted[ch]=true;
-  const rawSrc=document.getElementById('src'+ch).textContent.split('<'+String.fromCharCode(92)+'/script').join('</script');
+  let rawSrc=document.getElementById('src'+ch).textContent.split('<'+String.fromCharCode(92)+'/script').join('</script');
+  /*[DS-PERF MOBILE M9] phones: canvases/WebGL render at 1x (device-tested smooth via diag ?dpr=1); text and CSS stay sharp */
+  if(IS_TOUCH){const i=rawSrc.search(/<script/i);if(i>=0)rawSrc=rawSrc.slice(0,i)+'<script>try{Object.defineProperty(window,"devicePixelRatio",{get:function(){return 1}})}catch(e){}<'+'/script>'+rawSrc.slice(i)}
   F[ch].srcdoc=rawSrc;
 }
 function ensureMounted(list){for(const ch of list)if(!mounted[ch])mountChapter(ch)}
@@ -2843,11 +2871,28 @@ function hideAllExcept(activeList){
   }
 }
 
+/*[DS-PERF MOBILE M4] GPU budget: release far, paused chapters' canvas backing stores; restore + redraw 1.25 screens ahead*/
+const GPU_ST={'00':1,'02':1,'03':1,'04':1};window.__dsGpuLog=[];
+function gpuManage(sy,b){
+  const T=sec15Top,h=stableH;
+  const iv={'00':[0,T],'02':[T+b.s1e,T+b.s2e+b.j23*.3],'03':[T+b.s2e,T+b.s4],'04':[T+b.s3e,T+b.s4e+b.j45*.9]};
+  for(const ch in iv){
+    const lo=iv[ch][0],hi=iv[ch][1],dd=sy<lo?lo-sy:sy>hi?sy-hi:0;
+    const want=GPU_ST[ch]?(dd<h*1.75?1:0):(dd<h*1.25?1:0);
+    if(want===GPU_ST[ch])continue;
+    if(!want&&(S[ch].awake||!mounted[ch]))continue;
+    let fn=null;try{fn=F[ch].contentWindow&&F[ch].contentWindow['__dsGpu'+ch]}catch(e){}
+    if(typeof fn!=='function')continue;
+    try{fn(!!want)}catch(e){}
+    GPU_ST[ch]=want;window.__dsGpuLog.push([ch,want,Math.round(sy)]);
+  }
+}
 // Pure Arithmetic Scroll Update (ZERO getBoundingClientRect() layout reads!)
 function update(ms=performance.now()){
   raf=0;advance(ms);
   const b=cachedBounds||bounds();
   const sy=scrollY;
+  if(IS_TOUCH)gpuManage(sy,b);/*[DS-PERF MOBILE M4]*/
   const v0=sy<sec15Top;
   awake('00',v0);
   if(IS_TOUCH&&b.r0>0&&v0){
@@ -2989,7 +3034,7 @@ addEventListener('message',e=>{
   }
   if(m.type&&m.type.endsWith(':ready')){S[ch].ready=true;S[ch].awake=null;request()}
   if(!IS_TOUCH&&m.type==='ds-story:wheel'&&Number.isFinite(m.dy)){feed(m.dy)}
-  if(ch==='00'&&m.type==='data-sounds:act00:handoff'){handed=true;moveTo(sec15Top)}
+  if(ch==='00'&&m.type==='data-sounds:act00:handoff'){handed=true;if(IS_TOUCH&&!RM.matches)glide00();else moveTo(sec15Top)}
 });
 
 addEventListener('resize',()=>{
@@ -3036,7 +3081,7 @@ const fr=ch=>document.getElementById('a'+ch);
 function start(ch){if(state[ch]==='started')return true;const f=fr(ch),d=f&&f.contentDocument;
  if(!d||!d.body||d.readyState==='loading'||d.URL!=='about:srcdoc'){state[ch]='waiting';return false}
  const imgs=imgsOf[ch]=[...d.querySelectorAll('img[data-ds-src]')];state[ch]='started';LOG.push([ch,'start',Math.round(performance.now())]);
- const go=img=>{const u=img.getAttribute('data-ds-src');if(!u)return;img.removeAttribute('data-ds-src');img.src=u;if(img.decode)img.decode().catch(()=>{})};
+ const go=img=>{let u=img.getAttribute('data-ds-src');/*[DS-PERF MOBILE M10a] 手机 ACT01 用 720px 小图，解码/栅格化成本约降 3 倍*/if(ch==='01'&&u&&matchMedia('(pointer: coarse)').matches)u=u.replace('images/','images/m/');if(!u)return;img.removeAttribute('data-ds-src');img.src=u;if(img.decode)img.decode().catch(()=>{})};
  /* first two photos of the chapter (story order) get the pipe to themselves; the rest follow when they are in (poll) or after 3 s */
  const head=imgs.slice(0,2),T=performance.now();head.forEach(go);
  const rest=()=>{if(head.every(i=>i.complete)||performance.now()-T>3000)imgs.forEach(go);else setTimeout(rest,100)};rest();
