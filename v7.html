@@ -2700,10 +2700,10 @@ function a4Glide(y1,dur,done){
   a4Raf=requestAnimationFrame(step);
 }
 function a4Targets(){const b=cachedBounds||bounds();const at=u=>sec15Top+b.s4+u*b.r4;return {t0:at(0.72),t1:at(0.88),t2:at(1.0),u:(scrollY-sec15Top-b.s4)/Math.max(1,b.r4)}}
-function a4Reveal(){const T=a4Targets();a4Armed=false;if(scrollY<T.t0){scrollTo(0,Math.round(T.t0));lastWritten=scrollY}a4Glide(T.t1,1500,()=>{a4Armed=true})}
+function a4Reveal(){const T=a4Targets();a4Armed=false;/*[DS-FIX A4d] 不再瞬跳到 t0（闪一下的来源），从当前位置连续滑到全显*/const far=scrollY<T.t0;a4Glide(T.t1,far?1900:1500,()=>{a4Armed=true})}
 /* scrolling down out of the watch hold (with or without using the watch) also reveals the line first */
 function a4FromHold(){const T=a4Targets();return !a4Armed&&!a4Raf&&T.u>0.55&&T.u<0.84}
-function a4Out(){if(!a4Armed)return false;a4Armed=false;const {t2}=a4Targets();a4Glide(t2,1300);return true}
+function a4Out(){a4Armed=false;return false}/*[DS-FIX A4c] 浮现完后不再接管滚动：下一次滚动按正常滚动走，字幕随滚动自然淡出*/
 function a4Busy(dy){ /* true = swallow this input */
   if(a4Raf)return true;
   if(a4Armed){const {t1}=a4Targets();if(Math.abs(scrollY-t1)>H()*0.25){a4Armed=false;return false}
