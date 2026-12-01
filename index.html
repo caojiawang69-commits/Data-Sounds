@@ -664,7 +664,7 @@ html,body{
   .a1-brand{font-size:20px}
   .a1-note{font-size:10px;letter-spacing:.04em}
   .a1-track{top:54px;bottom:calc(var(--cgap,0px) + 148px);padding:0 13vw;gap:16px}
-  .a1-it{width:74vw;will-change:transform,opacity}
+  .a1-it{width:74vw;will-change:opacity}
   .a1-fr{width:100%;height:auto;max-height:calc(100% - 200px);min-height:165px}
   .a1-cap{max-width:74vw;font-size:13.5px;margin-top:9px}
   .a1-tl{width:calc(100vw - 32px);bottom:calc(var(--cgap,0px) + max(14px,env(safe-area-inset-bottom,14px)))}
@@ -673,7 +673,7 @@ html,body{
 }
 @media (pointer: coarse),(hover: none) and (any-pointer: coarse),(max-width: 760px){
   .a1-fr{clip-path:none!important;transition:none!important}
-  .a1-fr img{left:0!important;width:100%!important;transform:none!important}
+  .a1-fr img{left:0!important;width:100%!important;transform:none!important;will-change:auto!important}/*[q6] 手机照片不动，去掉无用的独立图层*/
 }
 @media (prefers-reduced-motion:reduce){.a1-fr{clip-path:none;transition:none}}
 /*[DS-PERF MOBILE M10b] 手机：照片与文字分层，黄昏换字色时不重画照片*/@media (pointer: coarse),(hover: none) and (any-pointer: coarse),(max-width: 760px){.a1-fr{transform:translateZ(0);contain:paint}.a1-tb,.a1-cap{transform:translateZ(0)}}
@@ -965,7 +965,7 @@ function applyTheme(p){
     // Mobile: Zero-Repaint GPU Compositor Sky + Orb (0px gradient string repaints!)
     const duskOp=smooth((p-.22)/.26)*(1-smooth((p-.56)/.20));
     const nightOp=smooth((p-.46)/.30);
-    setS(duskEl,'opacity',duskOp.toFixed(3));
+    /*[q5] 夜色出现后黄昏层保持不透明、夜色满后隐藏：同一时刻最多一层半透明天空*/setS(duskEl,'opacity',(nightOp>0?(nightOp>.995?0:1):duskOp).toFixed(3));
     setS(nightEl,'opacity',nightOp.toFixed(3));
     setS(orbEl,'transform',`translate3d(${Math.round(p*(innerWidth-40))}px,0,0)`);
     setS(orbEl,'opacity',(.14+nightOp*.56).toFixed(3));
@@ -1041,7 +1041,7 @@ window.__dsAct01Progress=(p)=>{
       setS(tr,'transform',`translate3d(${(-cur).toFixed(2)}px,0,0)`);
       for(let i=0;i<it.length;i++){
         const dist=Math.abs(i-cardPos);
-        setS(it[i],'transform',`scale(${(1-.042*clamp(dist,0,1)).toFixed(3)})`);
+        /*[q4] 手机卡片不再每帧缩放，只变透明度*/
         setS(it[i],'opacity',(1-.35*clamp(dist,0,1)).toFixed(3));
       }
     }
@@ -1785,7 +1785,7 @@ function syncHover(){let u=hoverActive||focusActive;if(scene!==1||!visible)u=nul
 chosen.forEach(u=>{const b=document.createElement('button');b.className='hit';b.type='button';b.setAttribute('aria-label',`${u.person.age} years old, ${u.person.roles.join(' ')} Illustrative identity`);b.addEventListener('focus',()=>{focusActive=u;syncHover()});b.addEventListener('blur',()=>{if(focusActive===u)focusActive=null;syncHover()});b.addEventListener('keydown',e=>{if(e.key==='Escape'){hoverActive=focusActive=null;escaped=true;syncHover();dirty=true}});field.appendChild(b);u.button=b});
 function place(el,v){if(mode==='CM'){const u=Math.max(.34,(rect.height||360)/H);el.style.setProperty('--tip-age',Math.min(16.5,Math.max(10.5,18.2*u)).toFixed(2)+'px');el.style.setProperty('--tip-role',Math.min(13,Math.max(9.2,14*u)).toFixed(2)+'px')}else{el.style.removeProperty('--tip-age');el.style.removeProperty('--tip-role')}el.style.left=(v.x/W*100)+'%';el.style.top=(v.y/H*100)+'%';el.style.width=(v.w/W*100)+'%';el.style.maxHeight=(v.h/H*100)+'%';el.style.whiteSpace='normal';el.style.textAlign=mode==='A'?(v.x<500?'right':'left'):'center';}
 function leader(u,v){const p=positions[u.id];if(!p)return;const cx=v.x+v.w/2,cy=v.y+v.h/2;let x,y;if(mode==='A'||mode==='B'){x=p.x<cx?v.x-4:v.x+v.w+4;y=v.y+11;}else{x=cx;y=p.y<cy?v.y-4:v.y+v.h+3;}ctx.setTransform(d,0,0,d,0,0);ctx.strokeStyle=theme==='yellow'?'rgba(70,35,29,.65)':'rgba(255,237,214,.72)';ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(p.x,p.y);if(mode==='C'||mode==='CM'){ctx.lineTo(p.x,y);ctx.lineTo(x,y)}else{ctx.lineTo(x,p.y);ctx.lineTo(x,y)}ctx.stroke();}
-function resize(){const isM=(innerWidth<=960||innerWidth<=innerHeight),nm=isM?'CM':'C';if(mode!==nm){mode=prevMode=nm;assignmentKey=''}const wChanged=Math.abs(innerWidth-lastW3)>2;if(!IS_MOB3||wChanged||!sprites.length){lastW3=innerWidth;cachedH3=innerHeight;d=Math.min(devicePixelRatio||1,IS_MOB3?1.75:2);canvas.width=W*d;canvas.height=H*d;buildSprites()}rect=field.getBoundingClientRect();stageRect=stageEl.getBoundingClientRect();dirty=true}
+function resize(){const isM=(innerWidth<=960||innerWidth<=innerHeight),nm=isM?'CM':'C';if(mode!==nm){mode=prevMode=nm;assignmentKey=''}const wChanged=Math.abs(innerWidth-lastW3)>2;if(!IS_MOB3||wChanged||!sprites.length){lastW3=innerWidth;cachedH3=innerHeight;d=IS_MOB3?Math.max(1,Math.min(devicePixelRatio||1,Math.round((canvas.clientWidth||innerWidth)*(devicePixelRatio||1))/W)):Math.min(devicePixelRatio||1,2);/*[q6] 手机 ACT03 画布回到正式版的 1 倍（1000×600），不再 1.5 倍超采样*/canvas.width=W*d;canvas.height=H*d;buildSprites()}rect=field.getBoundingClientRect();stageRect=stageEl.getBoundingClientRect();dirty=true}
 const father=features[1], focusHeart=document.querySelector('#focusHeart'),focusCaption=document.querySelector('#focusCaption'),photoStage=document.querySelector('#photoStage'),portraitPlane=document.querySelector('#portraitPlane'),crowdPlane=document.querySelector('#crowdPlane'),portrait=document.querySelector('#portrait'),crowd=document.querySelector('#crowd');
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>smooth(clamp(x));let exitP=0,exitT=0,exitHold=0,playhead=0,targetStep=0,portraitTime=0,crowdTime=0,bridge=null;let stageRect=stageEl.getBoundingClientRect(),runHeight3=0;new ResizeObserver(()=>{runHeight3=0;dirty=true}).observe(document.querySelector('#runway'));
 function readScroll(y=scrollY){if(typeof y!=='number')y=scrollY;const unit=IS_MOB3?cachedH3:innerHeight,runH=unit*6.2,max=runH-unit;const raw=y/Math.max(1,unit);const u=Math.min(5.1,raw);exitT=clamp((raw-4.85)/.30);const marks=[0,.5,1.0,1.6,2.6,3.6,4.6];
@@ -2776,14 +2776,14 @@ if(IS_TOUCH){
 const post=(ch,type,data={})=>F[ch].contentWindow?.postMessage({type,...data},'*');
 const send=(ch,name,detail={})=>post(ch,'data-sounds:act'+ch+':'+name,{detail});
 const vis=(ch,on)=>F[ch].classList.toggle('visible',on);
-const awake=(ch,on)=>{const s=S[ch];if(s.awake!==on){s.awake=on;send(ch,on?'resume':'pause');F[ch].inert=!on}};
+const awake=(ch,on)=>{const s=S[ch];if(on)s.seen=1;/*[q3]*/if(s.awake!==on){s.awake=on;send(ch,on?'resume':'pause');F[ch].inert=!on}};
 
 function mountChapter(ch){
   if(mounted[ch])return;
   mounted[ch]=true;
   let rawSrc=document.getElementById('src'+ch).textContent.split('<'+String.fromCharCode(92)+'/script').join('</script');
-  /*[DS-PERF MOBILE M9] phones: canvases/WebGL render at 1x (device-tested smooth via diag ?dpr=1); text and CSS stay sharp */
-  if(IS_TOUCH){const i=rawSrc.search(/<script/i);if(i>=0)rawSrc=rawSrc.slice(0,i)+'<script>try{Object.defineProperty(window,"devicePixelRatio",{get:function(){return 1}})}catch(e){}<'+'/script>'+rawSrc.slice(i)}
+  /*[DS-PERF MOBILE M9→q2: DPR 00=1.75 02=1.25 others 1.5] phones: canvases/WebGL render at 1x (device-tested smooth via diag ?dpr=1); text and CSS stay sharp */
+  if(IS_TOUCH){const i=rawSrc.search(/<script/i);if(i>=0)rawSrc=rawSrc.slice(0,i)+'<script>try{var __rd=window.devicePixelRatio||1;Object.defineProperty(window,"devicePixelRatio",{get:function(){return Math.min(__rd,'+({'00':1.75,'02':1.25}[ch]||1.5)+')}})}catch(e){}<'+'/script>'+rawSrc.slice(i)}
   F[ch].srcdoc=rawSrc;
 }
 function ensureMounted(list){for(const ch of list)if(!mounted[ch])mountChapter(ch)}
@@ -2890,21 +2890,26 @@ function gpuManage(sy,b){
 }
 /*[DS-PERF MOBILE M11c] 显存冗余：手机上离开 4 屏以外的章节整个卸载（文档、画布、WebGL、图片全部释放），回到 2.5 屏内再装回*/
 const UM={};window.__dsMemLog=[];
-function memManage(sy,b){
-  const T=sec15Top,h=stableH;
+function memManage(sy,b){/*[q3] 只在手指停下≥0.9s 后卸载（5 屏外），3 屏内装回；去掉 01/05*/
+  const T=sec15Top,h=stableH,idle=performance.now()-lastScrollMs>900;
   const iv={'00':[0,T],'02':[T+b.s1e,T+b.s2e+b.j23*.3],'03':[T+b.s2e,T+b.s4],'04':[T+b.s3e,T+b.s4e+b.j45*.9]};
+  let pend=false;
   for(const ch in iv){
     const lo=iv[ch][0],hi=iv[ch][1],dd=sy<lo?lo-sy:sy>hi?sy-hi:0;
-    if(mounted[ch]&&!UM[ch]&&!S[ch].awake&&S[ch].ready&&dd>h*4){
+    if(mounted[ch]&&!UM[ch]&&S[ch].seen&&!S[ch].awake&&S[ch].ready&&dd>h*5){/*只卸看过的，开场不先装后卸*/
+      if(!idle){pend=true;continue}
       UM[ch]=1;mounted[ch]=false;S[ch].ready=false;S[ch].awake=null;GPU_ST[ch]=1;
       try{F[ch].removeAttribute('srcdoc');F[ch].src='about:blank'}catch(e){}
       try{window.__dsSplitReset&&window.__dsSplitReset(ch)}catch(e){}
       window.__dsMemLog.push([ch,0,Math.round(sy)]);
-    }else if(UM[ch]&&!mounted[ch]&&dd<h*2.5){
+      pend=true;break;/* 一次只卸一个 */
+    }else if(UM[ch]&&!mounted[ch]&&dd<h*3){
       UM[ch]=0;mountChapter(ch);window.__dsMemLog.push([ch,1,Math.round(sy)]);
     }else if(UM[ch]&&mounted[ch])UM[ch]=0;
   }
+  if(pend&&!memTimer)memTimer=setTimeout(()=>{memTimer=0;memManage(scrollY,cachedBounds||bounds())},1000);
 }
+let memTimer=0;
 // Pure Arithmetic Scroll Update (ZERO getBoundingClientRect() layout reads!)
 function update(ms=performance.now()){
   raf=0;advance(ms);
@@ -3100,7 +3105,7 @@ const fr=ch=>document.getElementById('a'+ch);
 function start(ch){if(state[ch]==='started')return true;const f=fr(ch),d=f&&f.contentDocument;
  if(!d||!d.body||d.readyState==='loading'||d.URL!=='about:srcdoc'){state[ch]='waiting';return false}
  const imgs=imgsOf[ch]=[...d.querySelectorAll('img[data-ds-src]')];state[ch]='started';LOG.push([ch,'start',Math.round(performance.now())]);
- const go=img=>{let u=img.getAttribute('data-ds-src');/*[DS-PERF MOBILE M10a] 手机 ACT01 用 720px 小图，解码/栅格化成本约降 3 倍*/if(u&&matchMedia('(pointer: coarse)').matches)u=u.replace('images/','images/m/');/*[DS-PERF MOBILE M11a] 全部章节照片手机用 ≤720px，解码内存 71→26MB*/if(!u)return;img.removeAttribute('data-ds-src');img.src=u;if(img.decode)img.decode().catch(()=>{})};
+ const go=img=>{let u=img.getAttribute('data-ds-src');/*[DS-PERF MOBILE M10a] 手机 ACT01 用 720px 小图，解码/栅格化成本约降 3 倍*//*[q2] 只有 ACT01 卷轴用 720px，其余章节原图*/if(u&&ch==='01'&&matchMedia('(pointer: coarse)').matches)u=u.replace('images/','images/m/');/*[DS-PERF MOBILE M11a] 全部章节照片手机用 ≤720px，解码内存 71→26MB*/if(!u)return;img.removeAttribute('data-ds-src');img.src=u;if(img.decode)img.decode().catch(()=>{})};
  /* first two photos of the chapter (story order) get the pipe to themselves; the rest follow when they are in (poll) or after 3 s */
  const head=imgs.slice(0,2),T=performance.now();head.forEach(go);
  const rest=()=>{if(head.every(i=>i.complete)||performance.now()-T>3000)imgs.forEach(go);else setTimeout(rest,100)};rest();
